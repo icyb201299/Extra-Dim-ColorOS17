@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Eclipsed (top-right) brightness rays -->
+    <path
+        android:pathData="M54,24 L54,29.5 M78.5,54 L84,54 M75.2,32.8 L71.3,36.7"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FF4B5B78"
+        android:strokeLineCap="round" />
+
+    <!-- Lit (bottom-left) brightness rays -->
+    <path
+        android:pathData="M54,78.5 L54,84 M24,54 L29.5,54 M32.8,32.8 L36.7,36.7 M32.8,75.2 L36.7,71.3 M71.3,71.3 L75.2,75.2"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FFF4D08A"
+        android:strokeLineCap="round" />
+
+    <!-- Eclipse shadow disc -->
+    <path
+        android:fillColor="#FF131A29"
+        android:pathData="M54,37 A17,17 0 1,0 54,71 A17,17 0 1,0 54,37 Z"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF3D4B66" />
+
+    <!-- Warm moonlight crescent -->
+    <path
+        android:fillColor="#FFF4D08A"
+        android:pathData="M41.98,41.98 A17,17 0 0,0 66.02,66.02 A21.5,21.5 0 0,1 41.98,41.98 Z" />
+</vector>
