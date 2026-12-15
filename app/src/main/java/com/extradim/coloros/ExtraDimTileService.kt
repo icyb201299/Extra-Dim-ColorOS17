@@ -71,7 +71,7 @@ class ExtraDimTileService : TileService() {
         val active = ExtraDimStore.isActivated(this)
         val level = ExtraDimStore.getLevel(this)
         tile.state = if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = getString(R.string.tile_label)
+        tile.label = ExtraDimStore.getTileLabel(this)
         tile.subtitle = if (ExtraDimStore.hasPermission(this)) {
             "$level%"
         } else {

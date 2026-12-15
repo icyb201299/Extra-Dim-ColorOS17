@@ -14,6 +14,12 @@ object ExtraDimStore {
     const val KEY_LEVEL = "reduce_bright_colors_level"
     const val KEY_PERSIST = "reduce_bright_colors_persist_across_reboots"
     const val ACTION_NATIVE_SETTINGS = "android.settings.REDUCE_BRIGHT_COLORS_SETTINGS"
+    private const val KEY_TILE_LABEL = "tile_label"
+
+    private val SYSTEM_LABELS = listOf(
+        "com.android.systemui" to "quick_settings_reduce_bright_colors_label",
+        "com.android.settings" to "reduce_bright_colors_preference_title",
+    )
 
     fun hasPermission(context: Context): Boolean =
         context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) ==
@@ -36,6 +42,40 @@ object ExtraDimStore {
 
     fun setPersistAcrossReboots(context: Context, persist: Boolean): Boolean =
         putSecureInt(context, KEY_PERSIST, if (persist) 1 else 0)
+
+    /** Label of the tile: the saved custom name, or the system name of Extra Dim. */
+    fun getTileLabel(context: Context): String =
+        prefs(context).getString(KEY_TILE_LABEL, null)?.takeIf { it.isNotBlank() }
+            ?: systemTileLabel(context)
+
+    /** Save a custom tile name. A blank name removes the custom name. */
+    fun setTileLabel(context: Context, label: String?) {
+        val value = label?.trim().orEmpty()
+        prefs(context).edit().apply {
+            if (value.isEmpty()) remove(KEY_TILE_LABEL) else putString(KEY_TILE_LABEL, value)
+        }.apply()
+    }
+
+    /**
+     * Read the localized Extra Dim name from SystemUI or Settings.
+     * Use the app string if the system packages do not have it.
+     */
+    fun systemTileLabel(context: Context): String {
+        for ((pkg, name) in SYSTEM_LABELS) {
+            try {
+                val res = context.packageManager.getResourcesForApplication(pkg)
+                @Suppress("DiscouragedApi")
+                val id = res.getIdentifier(name, "string", pkg)
+                if (id != 0) {
+                    val text = res.getString(id).trim()
+                    if (text.isNotEmpty()) return text
+                }
+            } catch (_: Exception) {
+                // Package is not visible or has no such string. Try the next source.
+            }
+        }
+        return context.getString(R.string.tile_label)
+    }
 
     fun adbGrantCommand(context: Context): String =
         "adb shell pm grant ${context.packageName} ${Manifest.permission.WRITE_SECURE_SETTINGS}"

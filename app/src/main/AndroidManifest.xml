@@ -6,6 +6,12 @@
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- Read the localized Extra Dim name from the system apps. -->
+    <queries>
+        <package android:name="com.android.systemui" />
+        <package android:name="com.android.settings" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
