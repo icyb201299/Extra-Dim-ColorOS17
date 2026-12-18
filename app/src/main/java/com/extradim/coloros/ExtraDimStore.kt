@@ -15,6 +15,7 @@ object ExtraDimStore {
     const val KEY_PERSIST = "reduce_bright_colors_persist_across_reboots"
     const val ACTION_NATIVE_SETTINGS = "android.settings.REDUCE_BRIGHT_COLORS_SETTINGS"
     private const val KEY_TILE_LABEL = "tile_label"
+    private const val KEY_LONG_PRESS_SYSTEM = "long_press_opens_system_settings"
 
     private val SYSTEM_LABELS = listOf(
         "com.android.systemui" to "quick_settings_reduce_bright_colors_label",
@@ -54,6 +55,14 @@ object ExtraDimStore {
         prefs(context).edit().apply {
             if (value.isEmpty()) remove(KEY_TILE_LABEL) else putString(KEY_TILE_LABEL, value)
         }.apply()
+    }
+
+    /** True: touch and hold on the tile opens the system Extra Dim page. False: it opens this app. */
+    fun isLongPressSystemSettings(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_LONG_PRESS_SYSTEM, true)
+
+    fun setLongPressSystemSettings(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_LONG_PRESS_SYSTEM, enabled).apply()
     }
 
     /**

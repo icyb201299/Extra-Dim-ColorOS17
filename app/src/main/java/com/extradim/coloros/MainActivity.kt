@@ -175,6 +175,18 @@ class MainActivity : Activity() {
         }
         root.addView(persistSwitch)
 
+        // Local app setting. It does not need WRITE_SECURE_SETTINGS.
+        val longPressSwitch = Switch(this).apply {
+            text = "Touch and hold tile opens system settings"
+            textSize = 16f
+            setPadding(0, dp(8), 0, dp(20))
+            isChecked = ExtraDimStore.isLongPressSystemSettings(this@MainActivity)
+            setOnCheckedChangeListener { _, checked ->
+                ExtraDimStore.setLongPressSystemSettings(this@MainActivity, checked)
+            }
+        }
+        root.addView(longPressSwitch)
+
         root.addView(buildTileNameSection())
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
