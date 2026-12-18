@@ -16,9 +16,11 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.service.quicksettings.TileService
+import android.text.InputType
 import android.view.View
 import android.view.WindowInsets
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -173,6 +175,20 @@ class MainActivity : Activity() {
         }
         root.addView(persistSwitch)
 
+        // Local app setting. It does not need WRITE_SECURE_SETTINGS.
+        val longPressSwitch = Switch(this).apply {
+            text = "Touch and hold tile opens system settings"
+            textSize = 16f
+            setPadding(0, dp(8), 0, dp(20))
+            isChecked = ExtraDimStore.isLongPressSystemSettings(this@MainActivity)
+            setOnCheckedChangeListener { _, checked ->
+                ExtraDimStore.setLongPressSystemSettings(this@MainActivity, checked)
+            }
+        }
+        root.addView(longPressSwitch)
+
+        root.addView(buildTileNameSection())
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val addTileButton = Button(this).apply {
                 text = "Add Quick Settings Tile"
@@ -188,6 +204,47 @@ class MainActivity : Activity() {
         root.addView(nativeSettingsButton)
 
         return ScrollView(this).apply { addView(root) }
+    }
+
+    private fun buildTileNameSection(): LinearLayout {
+        val nameInput = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            isSingleLine = true
+            hint = ExtraDimStore.systemTileLabel(this@MainActivity)
+            setText(ExtraDimStore.getTileLabel(this@MainActivity))
+        }
+
+        val buttons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(Button(this@MainActivity).apply {
+                text = "Save name"
+                setOnClickListener {
+                    ExtraDimStore.setTileLabel(this@MainActivity, nameInput.text.toString())
+                    nameInput.setText(ExtraDimStore.getTileLabel(this@MainActivity))
+                    requestTileSync()
+                    Toast.makeText(this@MainActivity, "Tile name saved", Toast.LENGTH_SHORT).show()
+                }
+            })
+            addView(Button(this@MainActivity).apply {
+                text = "Use system name"
+                setOnClickListener {
+                    ExtraDimStore.setTileLabel(this@MainActivity, null)
+                    nameInput.setText(ExtraDimStore.getTileLabel(this@MainActivity))
+                    requestTileSync()
+                }
+            })
+        }
+
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 0, 0, dp(16))
+            addView(TextView(this@MainActivity).apply {
+                text = "Tile name"
+                textSize = 15f
+            })
+            addView(nameInput)
+            addView(buttons)
+        }
     }
 
     private fun buildPermissionBanner(): LinearLayout {
@@ -254,7 +311,7 @@ class MainActivity : Activity() {
         val statusBarManager = getSystemService(StatusBarManager::class.java) ?: return
         statusBarManager.requestAddTileService(
             ComponentName(this, ExtraDimTileService::class.java),
-            getString(R.string.tile_label),
+            ExtraDimStore.getTileLabel(this),
             Icon.createWithResource(this, R.drawable.ic_extra_dim),
             mainExecutor,
         ) { result ->
